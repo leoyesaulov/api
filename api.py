@@ -41,7 +41,7 @@ def query(secret: str, start_date: str, stop_date: str):
     date_query = omniscient_pb2.DateQuery(start_date=start_date, stop_date=stop_date)
     resp = query_stub.Query(date_query)
 
-    return {"total": resp.amount}
+    return {"total": resp.amount/100}
 
 
 
