@@ -33,13 +33,13 @@ def add_payment(secret: str, store: str, amount: str):
     return HTTPStatus(200)
 
 
-@app.get("/query/{secret}/{date_from}/{date_to}")
+@app.get("/query/{secret}/{start_date}/{stop_date}")
 def query(secret: str, start_date: str, stop_date: str):
     if secret != API_SECRET:
         return HTTPStatus(403)
 
-    query = omniscient_pb2.DateQuery(start_date=start_date, stop_date=stop_date)
-    resp = query_stub.Query(query)
+    date_query = omniscient_pb2.DateQuery(start_date=start_date, stop_date=stop_date)
+    resp = query_stub.Query(date_query)
 
     return {"total": resp.amount}
 
