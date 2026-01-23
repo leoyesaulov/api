@@ -6,6 +6,7 @@ import common
 import asyncio
 import grpc
 
+import omniscient_pb2
 import omniscient_pb2_grpc
 
 app = FastAPI()
@@ -26,18 +27,19 @@ def add_payment(secret: str, store: str, amount: str):
     amount_cleaned = amount.replace("\xa0€", "")  # delete extras
     amount_numerical = int(float(amount_cleaned.replace(',', '.')) * 100)
 
-
-    resp = add_payment_stub.AddPayment(store, amount_numerical)
+    payment = omniscient_pb2.Payment(store=store, amount=amount_numerical)
+    resp = add_payment_stub.AddPayment(payment)
 
     return HTTPStatus(200)
 
 
 @app.get("/query/{secret}/{date_from}/{date_to}")
-def query(secret: str, date_from: str, date_to: str):
+def query(secret: str, start_date: str, stop_date: str):
     if secret != API_SECRET:
         return HTTPStatus(403)
 
-    resp = query_stub.Query(date_from, date_to)
+    query = omniscient_pb2.DateQuery(start_date=start_date, stop_date=stop_date)
+    resp = query_stub.Query(query)
 
     return {"total": resp.amount}
 
@@ -55,9 +57,9 @@ async def main():
 
 if __name__ == "__main__":
     # init rpc
-    channel = grpc.insecure_channel("localhost:5003")
-    add_payment_stub = omniscient_pb2_grpc.AddPaymentStub(channel)
-    query_stub = omniscient_pb2_grpc.QueryStub(channel)
+    channel = grpc.insecure_channel(target="localhost:5003")
+    add_payment_stub = omniscient_pb2_grpc.AddPaymentStub(channel=channel)
+    query_stub = omniscient_pb2_grpc.QueryStub(channel=channel)
 
     # run rest api in a non-blocking fashion (we can also block tbh, there's not much shit to give)
     asyncio.run(main())
