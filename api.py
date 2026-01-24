@@ -40,6 +40,8 @@ def query(secret: str, start_date: str, stop_date: str):
 
     date_query = omniscient_pb2.DateQuery(start_date=start_date, stop_date=stop_date)
     resp = query_stub.Query(date_query)
+    print(f"Received {resp} as database query response")
+
 
     return {"total": resp.amount/100}
 
