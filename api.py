@@ -6,8 +6,8 @@ import common
 import asyncio
 import grpc
 
-import omniscient_pb2
-import omniscient_pb2_grpc
+from protobufs import omniscient_pb2, omniscient_pb2_grpc
+from protobufs import smartlife_pb2, smartlife_pb2_grpc
 
 app = FastAPI()
 API_SECRET = common.getFromEnv("API_SECRET")
@@ -43,6 +43,37 @@ def query(secret: str, start_date: str, stop_date: str):
 
     return {"total": resp.amount/100}
 
+@app.get("/updStatus/{secret}/{new_status}")
+def updStatus(secret, new_status: bool):
+    if secret != API_SECRET:
+        return HTTPStatus(403)
+
+    status_request = smartlife_pb2.StatusRequest(status=new_status)
+    resp = smartlife_stub.StatusUpdate(status_request)
+
+    return HTTPStatus(200)
+
+@app.get("/updActive/{secret}/{new_active}")
+def updActive(secret, new_active: bool):
+    if secret != API_SECRET:
+        return HTTPStatus(403)
+
+    active_request = smartlife_pb2.ActiveRequest(active=new_active)
+    resp = smartlife_stub.ActiveUpdate(active_request)
+
+    return HTTPStatus(200)
+
+
+@app.get("/updBrightness/{secret}/{new_brightness}")
+def updBrightness(secret, new_brightness: int):
+    if secret != API_SECRET:
+        return HTTPStatus(403)
+
+    brightness_request = smartlife_pb2.BrightnessRequest(brightness=new_brightness)
+    resp = smartlife_stub.BrightnessUpdate(brightness_request)
+
+    return HTTPStatus(200)
+
 
 
 # ToDo: add ssl (consult Config())
@@ -57,9 +88,15 @@ async def main():
 
 if __name__ == "__main__":
     # init rpc
-    channel = grpc.insecure_channel(target="localhost:5003")
-    add_payment_stub = omniscient_pb2_grpc.AddPaymentStub(channel=channel)
-    query_stub = omniscient_pb2_grpc.QueryStub(channel=channel)
+    omniscient_channel = grpc.insecure_channel(target="localhost:5003")
+    smartlife_channel = grpc.insecure_channel(target="localhost:5002")
+    print("RPC channels initialized")
+
+    # create stubs
+    add_payment_stub = omniscient_pb2_grpc.AddPaymentStub(channel=omniscient_channel)
+    query_stub = omniscient_pb2_grpc.QueryStub(channel=omniscient_channel)
+    smartlife_stub = smartlife_pb2_grpc.StateUpdateStub(channel=smartlife_channel)
+    print("RPC stubs initialized")
 
     # run rest api in a non-blocking fashion (we can also block tbh, there's not much shit to give)
     asyncio.run(main())
