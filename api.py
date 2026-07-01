@@ -80,7 +80,7 @@ def updBrightness(secret, new_brightness: int):
 
 # ToDo: add ssl (consult Config())
 async def runREST():
-    config = uvicorn.config.Config(port=5006, app=app)
+    config = uvicorn.config.Config(host="0.0.0.0", port=5006, app=app)
     server = uvicorn.Server(config)
     await server.serve()
 
@@ -90,8 +90,8 @@ async def main():
 
 if __name__ == "__main__":
     # init rpc
-    omniscient_channel = grpc.insecure_channel(target="localhost:5003")
-    smartlife_channel = grpc.insecure_channel(target="localhost:5002")
+    omniscient_channel = grpc.insecure_channel(target="omniscient:5003")
+    smartlife_channel = grpc.insecure_channel(target="smartlife:5002")
     print("RPC channels initialized")
 
     # create stubs
