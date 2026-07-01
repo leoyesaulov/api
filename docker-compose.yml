@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+
+    ports:
+      - "5006:5006"
+
+    networks:
+      - omniserv-net
+
+    environment:
+      API_SECRET: $API_SECRET
+
+networks:
+  omniserv-net:
+    external: true

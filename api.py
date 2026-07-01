@@ -10,7 +10,7 @@ from protobufs import omniscient_pb2, omniscient_pb2_grpc
 from protobufs import smartlife_pb2, smartlife_pb2_grpc
 
 app = FastAPI()
-API_SECRET = common.getFromEnv("API_SECRET")
+API_SECRET = common.api_secret
 
 @app.get("/")
 @app.get("/health")
